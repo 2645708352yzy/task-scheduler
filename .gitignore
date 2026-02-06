@@ -1,0 +1,82 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### IntelliJ IDEA ###
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+/.kiro/
+/logs/
+
+### Python ###
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+.venv
+*.egg-info/
+dist/
+build/
+
+### Face Recognition Results ###
+Face-Recongnition/output/
+Face-Recongnition/**/*.npy
+Face-Recongnition/**/*.pkl
+Face-Recongnition/**/*.png
+Face-Recongnition/**/*.jpg
+!Face-Recongnition/data/**/*.jpg
+!Face-Recongnition/test/**/*.jpg
+!Face-Recongnition/test/**/*.png
+
+### IDE Configs ###
+.xcodemap/
+Face-Recongnition/.idea/
+
+### Backup ###
+Face-Recongnition-backup/
+
+### Test Database ###
+*.jqwik-database
+
+### Logs ###
+scheduler-server/logs/
+scheduler-worker/logs/
+scheduler-core/logs/
+
+### Test Scripts ###
+test-system.py

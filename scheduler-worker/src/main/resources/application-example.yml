@@ -1,0 +1,120 @@
+# Worker 配置示例
+# 复制此文件为 application.yml 并根据实际情况修改
+
+spring:
+  application:
+    name: task-scheduler-worker
+
+# Worker 配置
+worker:
+  # Worker 唯一标识
+  # 注意：每个 Worker 实例必须有不同的 executor-id
+  # 建议格式：worker-{hostname}-{port} 或 worker-{uuid}
+  executor-id: worker-001
+  
+  # 任务类型
+  # 该 Worker 只处理指定类型的任务
+  # 可选值：FileProcessor, ImageProcessor, EmailSender 等
+  task-type: FileProcessor
+  
+  # Handler 类名
+  # 必须是实现了 TaskHandler 接口的完整类名
+  handler-class: com.scheduler.worker.handler.example.FileProcessorHandler
+  
+  # 拉取任务间隔（毫秒）
+  # 建议值：3000-10000
+  poll-interval-ms: 5000
+
+  wait-time-ms: 20000
+  
+  # 最大并发任务数
+  # 根据机器性能和任务特点调整
+  # CPU 密集型任务：建议设置为 CPU 核心数
+  # IO 密集型任务：可以设置为 CPU 核心数的 2-4 倍
+  max-concurrent-tasks: 10
+  
+  # 每次拉取任务数量
+  # 建议不超过 max-concurrent-tasks
+  batch-size: 10
+  
+  # Server 地址配置
+  server:
+    # Server URL（必须配置）
+    url: http://localhost:8080
+    
+    # 连接超时（毫秒）
+    connect-timeout-ms: 5000
+    
+    # 读取超时（毫秒）
+    # 如果任务执行时间较长，可以适当增加
+    read-timeout-ms: 40000
+    
+    # 写入超时（毫秒）
+    write-timeout-ms: 30000
+    
+    # 最大空闲连接数
+    max-idle-connections: 10
+    
+    # 连接保活时间（毫秒）
+    keep-alive-duration-ms: 300000
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.scheduler.worker: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/worker-${worker.executor-id}.log
+    max-size: 100MB
+    max-history: 30
+
+# 服务器配置
+server:
+  port: 8081
+  shutdown: graceful
+
+# 优雅关闭配置
+spring.lifecycle:
+  timeout-per-shutdown-phase: 60s
+
+---
+# 开发环境配置
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+worker:
+  executor-id: worker-dev-001
+  poll-interval-ms: 3000
+  server:
+    url: http://localhost:8080
+
+logging:
+  level:
+    com.scheduler.worker: DEBUG
+
+---
+# 生产环境配置
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+worker:
+  executor-id: ${WORKER_EXECUTOR_ID:worker-prod-001}
+  task-type: ${WORKER_TASK_TYPE:FileProcessor}
+  handler-class: ${WORKER_HANDLER_CLASS:com.scheduler.worker.handler.example.FileProcessorHandler}
+  poll-interval-ms: 5000
+  max-concurrent-tasks: ${WORKER_MAX_CONCURRENT:20}
+  server:
+    url: ${SERVER_URL:http://task-scheduler-server:8080}
+
+logging:
+  level:
+    root: INFO
+    com.scheduler.worker: INFO
+  file:
+    name: /var/log/task-scheduler/worker-${worker.executor-id}.log

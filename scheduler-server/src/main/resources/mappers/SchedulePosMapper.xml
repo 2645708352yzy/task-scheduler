@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.scheduler.server.repository.mapper.SchedulePosMapper">
+
+    <!-- Result Map -->
+    <resultMap id="SchedulePosResultMap" type="com.scheduler.core.domain.SchedulePos">
+        <id property="id" column="id"/>
+        <result property="taskType" column="task_type"/>
+        <result property="beginPos" column="begin_pos"/>
+        <result property="endPos" column="end_pos"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 插入游标 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="pos.id">
+        INSERT INTO t_schedule_pos (
+            task_type, begin_pos, end_pos,
+            created_at, updated_at
+        ) VALUES (
+            #{pos.taskType}, #{pos.beginPos}, #{pos.endPos},
+            #{pos.createdAt}, #{pos.updatedAt}
+        )
+    </insert>
+
+    <!-- 根据 TaskType 查询游标 -->
+    <select id="findByTaskType" resultMap="SchedulePosResultMap">
+        SELECT * FROM t_schedule_pos
+        WHERE task_type = #{taskType}
+        LIMIT 1
+    </select>
+
+    <!-- 更新游标 -->
+    <update id="update">
+        UPDATE t_schedule_pos
+        SET begin_pos = #{pos.beginPos},
+            end_pos = #{pos.endPos},
+            updated_at = #{pos.updatedAt}
+        WHERE task_type = #{pos.taskType}
+    </update>
+
+    <!-- 删除游标 -->
+    <delete id="delete">
+        DELETE FROM t_schedule_pos
+        WHERE task_type = #{taskType}
+    </delete>
+
+</mapper>

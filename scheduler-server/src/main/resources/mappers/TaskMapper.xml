@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.scheduler.server.repository.mapper.TaskMapper">
+
+    <!-- Result Map -->
+    <resultMap id="TaskResultMap" type="com.scheduler.core.domain.Task">
+        <id property="id" column="id"/>
+        <result property="taskId" column="task_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="taskType" column="task_type"/>
+        <result property="currentStage" column="current_stage"/>
+        <result property="context" column="context"/>
+        <result property="status" column="status"/>
+        <result property="priority" column="priority"/>
+        <result property="orderTime" column="order_time"/>
+        <result property="executorId" column="executor_id"/>
+        <result property="lockedAt" column="locked_at"/>
+        <result property="maxRetries" column="max_retries"/>
+        <result property="retryIntervalMs" column="retry_interval_ms"/>
+        <result property="currentRetry" column="current_retry"/>
+        <result property="scheduleLog" column="schedule_log"/>
+        <result property="errorMsg" column="error_msg"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 插入任务 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="task.id">
+        INSERT INTO ${tableName} (
+            task_id, user_id, task_type, current_stage, context,
+            status, priority, order_time,
+            executor_id, locked_at,
+            max_retries, retry_interval_ms, current_retry,
+            schedule_log, error_msg,
+            created_at, updated_at
+        ) VALUES (
+            #{task.taskId}, #{task.userId}, #{task.taskType}, #{task.currentStage}, #{task.context},
+            #{task.status}, #{task.priority}, #{task.orderTime},
+            #{task.executorId}, #{task.lockedAt},
+            #{task.maxRetries}, #{task.retryIntervalMs}, #{task.currentRetry},
+            #{task.scheduleLog}, #{task.errorMsg},
+            #{task.createdAt}, #{task.updatedAt}
+        )
+    </insert>
+
+    <!-- 根据 TaskId 查询任务 -->
+    <select id="findByTaskId" resultMap="TaskResultMap">
+        SELECT * FROM ${tableName}
+        WHERE task_id = #{taskId}
+        LIMIT 1
+    </select>
+
+    <!-- 查询 PENDING 状态的任务（按 OrderTime 升序） -->
+    <select id="findPendingTasks" resultMap="TaskResultMap">
+        SELECT * FROM ${tableName}
+        WHERE status = 1
+        ORDER BY order_time ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 查询并锁定 PENDING 状态的任务（按 OrderTime 升序，使用 SKIP LOCKED） -->
+    <select id="findAndLockPendingTasks" resultMap="TaskResultMap">
+        SELECT * FROM ${tableName}
+        WHERE status = 1
+        ORDER BY order_time ASC
+        LIMIT #{limit}
+        FOR UPDATE SKIP LOCKED
+    </select>
+
+    <!-- 批量锁定任务 -->
+    <update id="batchLock">
+        UPDATE ${tableName}
+        SET status = 2,
+            executor_id = #{executorId},
+            locked_at = #{lockedAt},
+            updated_at = #{updatedAt}
+        WHERE task_id IN
+        <foreach collection="taskIds" item="taskId" open="(" separator="," close=")">
+            #{taskId}
+        </foreach>
+        AND status = 1
+    </update>
+
+    <!-- 更新任务 -->
+    <update id="update">
+        UPDATE ${tableName}
+        SET task_type = #{task.taskType},
+            current_stage = #{task.currentStage},
+            context = #{task.context},
+            status = #{task.status},
+            priority = #{task.priority},
+            order_time = #{task.orderTime},
+            executor_id = #{task.executorId},
+            locked_at = #{task.lockedAt},
+            max_retries = #{task.maxRetries},
+            retry_interval_ms = #{task.retryIntervalMs},
+            current_retry = #{task.currentRetry},
+            schedule_log = #{task.scheduleLog},
+            error_msg = #{task.errorMsg},
+            updated_at = #{task.updatedAt}
+        WHERE task_id = #{task.taskId}
+    </update>
+
+    <!-- 更新任务状态 -->
+    <update id="updateStatus">
+        UPDATE ${tableName}
+        SET status = #{status},
+            updated_at = #{updatedAt}
+        WHERE task_id = #{taskId}
+    </update>
+
+    <!-- 查询超时任务 -->
+    <select id="findTimeoutTasks" resultMap="TaskResultMap">
+        SELECT * FROM ${tableName}
+        WHERE status = #{status}
+        AND locked_at IS NOT NULL
+        AND locked_at <![CDATA[ < ]]> #{timeoutThreshold}
+        ORDER BY locked_at ASC
+    </select>
+
+    <!-- 根据 UserId 分页查询任务 -->
+    <select id="findByUserId" resultMap="TaskResultMap">
+        SELECT * FROM ${tableName}
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计存活任务数量 -->
+    <select id="countAliveTasks" resultType="long">
+        SELECT COUNT(*) FROM ${tableName}
+        WHERE status IN (1, 2)
+    </select>
+
+    <!-- 统计总行数 -->
+    <select id="countTotalRows" resultType="long">
+        SELECT COUNT(*) FROM ${tableName}
+    </select>
+
+</mapper>

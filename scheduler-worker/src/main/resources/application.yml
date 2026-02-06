@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: task-scheduler-worker
+
+# Worker 默认配置 (公共配置)
+worker:
+  # 拉取任务间隔（毫秒）
+  poll-interval-ms: 5000
+  wait-time-ms: 20000
+  # 最大并发任务数
+  max-concurrent-tasks: 10
+  # 每次拉取任务数量
+  batch-size: 10
+  # Server 地址配置
+  server:
+    url: http://localhost:8080
+    connect-timeout-ms: 5000
+    read-timeout-ms: 40000
+    write-timeout-ms: 30000
+    max-idle-connections: 10
+    keep-alive-duration-ms: 300000
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.scheduler.worker: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/worker.log
+
+# 优雅关闭配置
+spring.lifecycle:
+  timeout-per-shutdown-phase: 60s
+
+---
+# Print任务配置 (Profile: print)
+spring:
+  config:
+    activate:
+      on-profile: print
+
+worker:
+  executor-id: worker-print-001
+  task-type: Print
+  handler-class: com.scheduler.worker.handler.impl.PrintTaskHandler
+
+server:
+  port: 8081
+
+---
+# Face任务配置 (Profile: face)
+spring:
+  config:
+    activate:
+      on-profile: face
+
+worker:
+  executor-id: worker-face-001
+  task-type: Face
+  handler-class: com.scheduler.worker.handler.impl.FaceTaskHandler
+
+server:
+  port: 8082
+
+# 人脸识别任务配置
+face:
+  # Python解释器路径（根据实际环境修改）
+  python:
+    path: ${FACE_PYTHON_PATH:python}
+  # Python脚本路径（相对路径或绝对路径）
+  script:
+    path: ${FACE_SCRIPT_PATH:Face-Recongnition/face_task_executor.py}
+  # 工作目录
+  working:
+    dir: ${FACE_WORKING_DIR:Face-Recongnition}
+  # 输出目录
+  output:
+    dir: ${FACE_OUTPUT_DIR:/tmp/face-results}

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.scheduler.server.repository.mapper.ScheduleConfigMapper">
+
+    <!-- Result Map -->
+    <resultMap id="ScheduleConfigResultMap" type="com.scheduler.core.domain.ScheduleConfig">
+        <id property="id" column="id"/>
+        <result property="taskType" column="task_type"/>
+        <result property="displayName" column="display_name"/>
+        <result property="scheduleLimit" column="schedule_limit"/>
+        <result property="scheduleIntervalMs" column="schedule_interval_ms"/>
+        <result property="maxProcessingTimeMs" column="max_processing_time_ms"/>
+        <result property="defaultMaxRetries" column="default_max_retries"/>
+        <result property="defaultRetryIntervalMs" column="default_retry_interval_ms"/>
+        <result property="partitionThreshold" column="partition_threshold"/>
+        <result property="enabled" column="enabled"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 插入配置 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="config.id">
+        INSERT INTO t_schedule_config (
+            task_type, display_name,
+            schedule_limit, schedule_interval_ms, max_processing_time_ms,
+            default_max_retries, default_retry_interval_ms,
+            partition_threshold, enabled,
+            created_at, updated_at
+        ) VALUES (
+            #{config.taskType}, #{config.displayName},
+            #{config.scheduleLimit}, #{config.scheduleIntervalMs}, #{config.maxProcessingTimeMs},
+            #{config.defaultMaxRetries}, #{config.defaultRetryIntervalMs},
+            #{config.partitionThreshold}, #{config.enabled},
+            #{config.createdAt}, #{config.updatedAt}
+        )
+    </insert>
+
+    <!-- 根据 TaskType 查询配置 -->
+    <select id="findByTaskType" resultMap="ScheduleConfigResultMap">
+        SELECT * FROM t_schedule_config
+        WHERE task_type = #{taskType}
+        LIMIT 1
+    </select>
+
+    <!-- 查询所有配置 -->
+    <select id="findAll" resultMap="ScheduleConfigResultMap">
+        SELECT * FROM t_schedule_config
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 查询所有启用的配置 -->
+    <select id="findAllEnabled" resultMap="ScheduleConfigResultMap">
+        SELECT * FROM t_schedule_config
+        WHERE enabled = 1
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 更新配置 -->
+    <update id="update">
+        UPDATE t_schedule_config
+        SET display_name = #{config.displayName},
+            schedule_limit = #{config.scheduleLimit},
+            schedule_interval_ms = #{config.scheduleIntervalMs},
+            max_processing_time_ms = #{config.maxProcessingTimeMs},
+            default_max_retries = #{config.defaultMaxRetries},
+            default_retry_interval_ms = #{config.defaultRetryIntervalMs},
+            partition_threshold = #{config.partitionThreshold},
+            enabled = #{config.enabled},
+            updated_at = #{config.updatedAt}
+        WHERE task_type = #{config.taskType}
+    </update>
+
+    <!-- 删除配置 -->
+    <delete id="delete">
+        DELETE FROM t_schedule_config
+        WHERE task_type = #{taskType}
+    </delete>
+
+</mapper>

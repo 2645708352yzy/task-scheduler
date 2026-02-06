@@ -1,0 +1,105 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: task-scheduler-server
+  
+  # 数据源配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3307/task_scheduler?serverTimezone=GMT%2B8&useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8}
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:12345678}
+    type: com.alibaba.druid.pool.DruidDataSource
+    
+    # Druid 连接池配置
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      
+      # 监控配置
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"
+      
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        reset-enable: false
+        login-username: ${DRUID_USER:admin}
+        login-password: ${DRUID_PWD:admin}
+  
+
+  # 虚拟线程支持
+  threads:
+    virtual:
+      enabled: true
+
+  # ID 生成器配置
+  scheduler:
+    id-generator:
+      worker-id: 1
+      datacenter-id: 1
+
+  # 数据库初始化配置（首次启动自动建表）
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/schema.sql
+      data-locations: classpath:sql/data.sql
+      continue-on-error: false
+      encoding: UTF-8
+
+# MyBatis 配置
+mybatis:
+  mapper-locations: classpath:mappers/**/*.xml
+  type-aliases-package: com.scheduler.core.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    lazy-loading-enabled: false
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  # 确保在数据库初始化之后再初始化 MyBatis
+  lazy-initialization: true
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.scheduler: INFO
+    com.scheduler.server.repository: INFO
+    org.mybatis: INFO
+    org.apache.ibatis: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+  file:
+    name: logs/scheduler-server.log
+
+# Actuator 监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  Prometheus:
+    metrics:
+      export:
+        enabled: true
